@@ -55,9 +55,10 @@ reviews:
     - path: 'package.json'
       instructions: |
         - Do not add a `packageManager` field.
-        - `engines.node` is the minimum Node.js version for users and must satisfy the
-          strictest `engines.node` of the runtime `dependencies`. Raising it is a breaking
-          change for consumers.
+        - There is intentionally no `engines` field: like most React component libraries,
+          the package runs in the consumer's bundler and browser, and the maintainer
+          toolchain (Node.js and pnpm) is pinned via Volta, CI and `pnpm-workspace.yaml`.
+          Adding `engines` restricts consumers and is a breaking change.
         - Only `jsbarcode` belongs in `dependencies`; React must stay a peer dependency.
           Anything used only for building, linting, testing or Storybook is a devDependency.
         - Changes to `exports`, `files` or `peerDependencies` change what consumers
