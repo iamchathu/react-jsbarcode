@@ -30,7 +30,7 @@ There are no tests yet: `vitest` is installed, but there is no test script or sp
 ## Toolchain and supply chain
 
 - Node.js is pinned through Volta (`volta.node` in `package.json`, currently the Node 26 LTS), and CI uses the same major. Do **not** add a `packageManager` field or use corepack. CI sets pnpm through `pnpm/action-setup`'s `version` input (`12`).
-- `engines` is `node: ^22.11 || ^24 || >=26` and `pnpm: >=12`. Because this is a published library, `engines.node` also applies to consumers.
+- There is intentionally no `engines` field. It would apply to consumers of the published package, and most React component libraries don't declare one. The maintainer toolchain (Node 26, pnpm 12) is enforced through Volta, CI and `pnpm-workspace.yaml`. Adding `engines` restricts consumers, so treat it as a breaking change.
 - TypeScript stays on `~6.0`, because typescript-eslint does not support TS 7 yet. `eslint-plugin-react` and `eslint-plugin-jsx-a11y` don't declare eslint 10 support yet. The resulting peer warnings are known, and lint works.
 - `pnpm-workspace.yaml` holds the supply-chain policy:
   - `minimumReleaseAge: 1440` (strict)
@@ -42,12 +42,13 @@ There are no tests yet: `vitest` is installed, but there is no test script or sp
   pnpm 12 fails install on any dependency build script that isn't listed in `allowBuilds`. Review each one and add it as `false` unless the build is really needed; `esbuild` ships prebuilt binaries.
 
 - Don't weaken these policies to get an install through. A `trustPolicy` failure on an old lockfile entry usually goes away when you upgrade the dependency. Otherwise ask before adding an exclude entry.
-- pnpm 12 recreates `pnpm-lock.yaml` from `node_modules/.pnpm/lock.yaml`. For a truly fresh resolution, use `pnpm clean --lockfile && pnpm install`.
+- pnpm 12 recreates `pnpm-lock.yaml` from `node_modules/.pnpm/lock.yaml`. For a truly fresh resolution, use `pnpm pm clean --lockfile && pnpm install`. Plain `pnpm clean` runs this repo's `clean` script (`rimraf lib/`) instead of the built-in command.
 - When upgrading dependencies, check `pnpm audit` and `pnpm dedupe --check`. Only fix audit findings that a lockfile update can fix. Then verify with `pnpm build`, `pnpm tsc`, `pnpm lint` and `pnpm build-storybook`.
 
 ## CI and releases
 
 - Workflows in `.github/workflows`:
+  - `ci.yml`: on PRs, runs a frozen-lockfile install (which enforces the pnpm supply-chain policy), `tsc`, eslint, the build and the Storybook build
   - `release.yml`: semantic-release on `master`
   - `deploy-gh-pages.yml`: Storybook to GitHub Pages through the bitovi action, which uses the Node and pnpm set up earlier in the job
   - `zizmor.yml`: audits the workflows
