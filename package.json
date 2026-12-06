@@ -81,6 +81,10 @@
     "provenance": true
   },
   "volta": {
-    "node": "24.14.0"
+    "node": "26.14.0"
+  },
+  "engines": {
+    "node": "^22.11 || ^24 || >=26",
+    "pnpm": ">=12"
   }
 }
