@@ -54,6 +54,7 @@ There are no tests yet: `vitest` is installed, but there is no test script or sp
 - Pin every action to a full commit SHA with the version in a comment (`uses: owner/action@<sha> # vX.Y.Z`), and use `persist-credentials: false` on checkout.
 - Releases are fully automated by semantic-release (`.releaserc`, branches `master` and `next`). It reads the conventional commits and writes `CHANGELOG.md` and the `package.json` version in a `chore(release): x.y.z [skip ci]` commit. `package.json` keeps `0.0.0-development` in the repo, so don't bump versions or edit `CHANGELOG.md` by hand.
 - npm publishing uses trusted publishing with provenance (`id-token: write`), with no npm token.
+- Renovate (`renovate.json`) opens dependency and action update PRs. It uses the same 1 day minimum release age as `pnpm-workspace.yaml`, pins actions by digest, and keeps major releases in separate PRs. When resolving conflicts with a Renovate bump, keep whichever version is newer.
 - `.coderabbit.yaml` configures CodeRabbit reviews. Update its path instructions when the conventions here change.
 
 ## Conventions
