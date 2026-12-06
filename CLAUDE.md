@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```sh
 pnpm install
-pnpm build            # tsup: src/ -> lib/ (ESM, minified, code-split, with .d.ts)
+pnpm build            # tsup: cleans lib/, then src/ -> lib/ (ESM, minified, code-split, with .d.ts); also runs on prepublishOnly
 pnpm tsc              # type-check only (tsc -b ., noEmit)
 pnpm lint             # eslint --fix on src/**/*.{ts,tsx}
 pnpm storybook        # dev server on :6006
@@ -42,7 +42,7 @@ There are no tests yet: `vitest` is installed, but there is no test script or sp
   pnpm 12 fails install on any dependency build script that isn't listed in `allowBuilds`. Review each one and add it as `false` unless the build is really needed; `esbuild` ships prebuilt binaries.
 
 - Don't weaken these policies to get an install through. A `trustPolicy` failure on an old lockfile entry usually goes away when you upgrade the dependency. Otherwise ask before adding an exclude entry.
-- pnpm 12 recreates `pnpm-lock.yaml` from `node_modules/.pnpm/lock.yaml`. For a truly fresh resolution, use `pnpm pm clean --lockfile && pnpm install`. Plain `pnpm clean` runs this repo's `clean` script (`rimraf lib/`) instead of the built-in command.
+- pnpm 12 recreates `pnpm-lock.yaml` from `node_modules/.pnpm/lock.yaml`. For a truly fresh resolution, use `pnpm clean --lockfile && pnpm install`. Don't add `package.json` scripts named after pnpm built-ins such as `clean`, because a script overrides the built-in command.
 - When upgrading dependencies, check `pnpm audit` and `pnpm dedupe --check`. Only fix audit findings that a lockfile update can fix. Then verify with `pnpm build`, `pnpm tsc`, `pnpm lint` and `pnpm build-storybook`.
 
 ## CI and releases
