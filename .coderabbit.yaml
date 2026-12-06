@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit also reads CLAUDE.md as code guidelines, so project conventions live there.
+
+reviews:
+  profile: chill
+
+  # Generated files
+  path_filters:
+    - '!pnpm-lock.yaml'
+    - '!CHANGELOG.md'
+    - '!lib/**'
+    - '!storybook-static/**'
+    - '!coverage/**'
+
+  path_instructions:
+    - path: 'src/**/*.{ts,tsx}'
+      instructions: |
+        - This is a published React component library wrapping JsBarcode. Everything
+          exported from `src/index.ts` (`ReactBarcode`, `ReactBarcodeProps`, `Renderer`) is
+          public API: removing or renaming a prop, or narrowing a type, is a breaking change and must
+          use a `!` / `BREAKING CHANGE:` commit so semantic-release bumps the major version.
+        - `react` is a peer dependency (`^18 || ^19`): do not use APIs that only exist in
+          React 19 without a fallback, and do not import from `react-dom`.
+        - The component must stay SSR safe: JsBarcode should only touch the DOM inside
+          effects or refs, never during render.
+        - Everything consumers can use must be exported from `src/index.ts`.
+
+    - path: 'src/**/*.stories.tsx'
+      instructions: |
+        Stories are built and deployed to GitHub Pages as the public demo. Keep them
+        working with the Storybook version in `package.json` and covering the props they
+        document.
+
+    - path: '.github/workflows/**'
+      instructions: |
+        - Every action must be pinned to a full 40-character commit SHA followed by a
+          version comment, e.g. `uses: actions/checkout@<sha> # v7.0.1`.
+        - `actions/checkout` must use `persist-credentials: false`.
+        - Permissions must be least-privilege, with job-level grants only where needed.
+          Do not use `pull_request_target`.
+        - pnpm is set via the `version` input of `pnpm/action-setup`; there is no
+          `packageManager` field and corepack is not used.
+        - Publishing uses npm trusted publishing with provenance (`id-token: write`) via
+          semantic-release; flag any npm token being introduced.
+
+    - path: 'pnpm-workspace.yaml'
+      instructions: |
+        This file holds the supply chain policy. Flag any change that weakens it, such as
+        lowering `minimumReleaseAge`, disabling `trustPolicy`, `blockExoticSubdeps` or
+        `strictDepBuilds`, enabling `dangerouslyAllowAllBuilds` or `trustLockfile`, or
+        allowing a build script (`allowBuilds: true`) without a stated reason. New
+        `trustPolicyExclude` or `minimumReleaseAgeExclude` entries should pin exact
+        versions and explain why.
+
+    - path: 'package.json'
+      instructions: |
+        - Do not add a `packageManager` field.
+        - `engines.node` is the minimum Node.js version for users and must satisfy the
+          strictest `engines.node` of the runtime `dependencies`. Raising it is a breaking
+          change for consumers.
+        - Only `jsbarcode` belongs in `dependencies`; React must stay a peer dependency.
+          Anything used only for building, linting, testing or Storybook is a devDependency.
+        - Changes to `exports`, `files` or `peerDependencies` change what consumers
+          install and need a matching commit type.
+
+  pre_merge_checks:
+    title:
+      mode: warning
+      requirements: |
+        Releases are made by semantic-release from conventional commits, so the PR title
+        and its commits must follow the conventional commit format, preferably with a
+        gitmoji: `<type>[optional scope][!]: [:<gitmoji>:] <description>`, e.g.
+        `chore: :arrow_up: upgrade dependencies` or `fix: :bug: handle empty value`.
+        Allowed types: feat, fix, perf, revert, docs, style, chore, refactor, test, build, ci.
+        Use `!` after the type/scope for breaking changes. Renovate PRs
+        (`chore(deps): update ...`) are fine without a gitmoji.
