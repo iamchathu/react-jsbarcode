@@ -56,6 +56,7 @@ There are no tests yet: `vitest` is installed, but there is no test script or sp
 - npm publishing uses trusted publishing with provenance (`id-token: write`), with no npm token.
 - Renovate (`renovate.json`) opens dependency and action update PRs. It uses the same 1 day minimum release age as `pnpm-workspace.yaml`, pins actions by digest, and keeps major releases in separate PRs. When resolving conflicts with a Renovate bump, keep whichever version is newer.
 - `.coderabbit.yaml` configures CodeRabbit reviews. Update its path instructions when the conventions here change.
+- Codacy analyzes PRs, and `.codacy.yml` excludes generated files from it. Tool rules such as markdownlint are managed in Codacy's UI, because they aren't project tooling: don't add their config files to the repo. Don't exclude `pnpm-lock.yaml`, because Trivy scans it.
 
 ## Conventions
 
