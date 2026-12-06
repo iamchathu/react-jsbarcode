@@ -28,7 +28,8 @@
     "prepublishOnly": "pnpm clean && pnpm build",
     "semantic-release": "semantic-release",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "prepare": "husky"
   },
   "dependencies": {
     "jsbarcode": "^3.12.3"

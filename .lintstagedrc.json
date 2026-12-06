@@ -1,4 +1,4 @@
 {
-  "**/+(src|test)/**/*.{ts|tsx}": ["prettier --write", "eslint --cache --fix"],
+  "**/+(src|test)/**/*.{ts,tsx}": ["prettier --write", "eslint --cache --fix"],
   "*.md": ["prettier --write"]
 }
