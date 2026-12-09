@@ -80,6 +80,6 @@
     "provenance": true
   },
   "volta": {
-    "node": "26.14.0"
+    "node": "26.15.0"
   }
 }
